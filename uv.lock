@@ -1831,14 +1831,14 @@ requires-dist = [
     { name = "databricks-connect", specifier = "==17.3.*" },
     { name = "ipywidgets", specifier = ">=8.1.9" },
     { name = "jupyter", specifier = ">=1.1.1" },
-    { name = "nhp-model", specifier = "==6.1.0" },
+    { name = "nhp-model", git = "https://github.com/The-Strategy-Unit/nhp_model?rev=7fe51b50cbf602ec0c34a41d0adf01e2793a7898" },
     { name = "rich", specifier = ">=13.7.1" },
 ]
 
 [[package]]
 name = "nhp-model"
-version = "6.1.0"
-source = { registry = "https://pypi.org/simple" }
+version = "6.1.1.dev32+g7fe51b50c"
+source = { git = "https://github.com/The-Strategy-Unit/nhp_model?rev=7fe51b50cbf602ec0c34a41d0adf01e2793a7898#7fe51b50cbf602ec0c34a41d0adf01e2793a7898" }
 dependencies = [
     { name = "azure-data-tables" },
     { name = "azure-identity" },
@@ -1853,10 +1853,6 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "scipy" },
     { name = "tqdm" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/4c/3a/3ce9f185b2ef84210bbabe1bd4ea2e16dd75922336c068c0f69f7ba32b51/nhp_model-6.1.0.tar.gz", hash = "sha256:99f3902437a5f9cfd35aa40ce89b9c22e121947b89932c2d847842fd7d49fdc5", size = 242310, upload-time = "2026-10-14T09:11:16.591Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/7b/72f07cf5f2bec07fe1a1247057237af622fb4462e2251f5f3d441a15e889/nhp_model-6.1.0-py3-none-any.whl", hash = "sha256:7a4960b78b714036b228c9bca65b1a9e30759ae6ef28d1fee5158fd95835c50c", size = 84322, upload-time = "2026-10-14T09:11:15.365Z" },
 ]
 
 [[package]]

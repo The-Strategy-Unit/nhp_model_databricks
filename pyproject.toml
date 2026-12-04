@@ -29,3 +29,6 @@ fallback_version = "0.0.0"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.uv.sources]
+nhp-model = { git = "https://github.com/The-Strategy-Unit/nhp_model", rev = "7fe51b50cbf602ec0c34a41d0adf01e2793a7898" }

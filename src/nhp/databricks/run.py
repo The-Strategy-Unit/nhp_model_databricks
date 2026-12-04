@@ -9,11 +9,11 @@ from pathlib import Path
 from azure.data.tables import TableServiceClient
 from azure.identity import ClientSecretCredential
 from azure.storage.blob import BlobServiceClient
-from databricks.connect import DatabricksSession
-from databricks.sdk import WorkspaceClient
 from dotenv import load_dotenv
 from nhp.model.run import run_all
 
+from databricks.connect import DatabricksSession
+from databricks.sdk import WorkspaceClient
 from nhp.databricks.helpers import DatabricksData
 
 load_dotenv()
@@ -45,7 +45,6 @@ class Run:
         self.model_run_id = str(uuid.uuid4())
 
         self._results = None
-        self._variants = None
         self._run_metadata = None
 
     @property
@@ -73,11 +72,6 @@ class Run:
         return self._results
 
     @property
-    def variants(self):
-        assert self._variants is not None, "Variants have not been generated yet."
-        return self._variants
-
-    @property
     def run_metadata(self):
         assert self._run_metadata is not None, (
             "Run metadata has not been generated yet."
@@ -86,7 +80,7 @@ class Run:
 
     def go(self):
         model_run_start_time = datetime.now(tz=UTC)
-        self._results, self._variants = run_all(
+        self._results = run_all(
             self.params, self.data, save_full_model_results=self.save_full_model_results
         )
         model_run_end_time = datetime.now(tz=UTC)
@@ -103,7 +97,6 @@ class Run:
 
     def upload_results(self):
         results = self.results
-        variants = self.variants
         run_metadata = self.run_metadata
 
         w = WorkspaceClient()
@@ -145,16 +138,10 @@ class Run:
                 metadata={k: str(v) for k, v in self.metadata.items()},
             )
 
-        # Upload params and variants
+        # Upload params
         cont.upload_blob(
             f"{file_path}/params.json",
             json.dumps(self.params).encode("utf-8"),
-            overwrite=True,
-            metadata={k: str(v) for k, v in self.metadata.items()},
-        )
-        cont.upload_blob(
-            f"{file_path}/variants.json",
-            json.dumps(variants).encode("utf-8"),
             overwrite=True,
             metadata={k: str(v) for k, v in self.metadata.items()},
         )
