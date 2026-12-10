@@ -158,57 +158,6 @@ class DatabricksICB(DatabricksData):
         return aae_df
 
     @log_execution
-    def get_birth_factors(self) -> pd.DataFrame:
-        """Get the birth factors dataframe.
-
-        :return: the birth factors dataframe
-        :rtype: pd.DataFrame
-        """
-        # which year of the ONS population projections to use
-        projection_year = 2022
-        # load the tables
-        births_df = self.spark.read.table(
-            "udal_lake_mart.newhospitalprogramme.population_projections_births"
-        ).filter(F.col("projection_year") == projection_year)
-        catchments_df = self.spark.read.table(
-            "udal_lake_mart.newhospitalprogramme.reference_icb_catchments"
-        ).filter(F.col("icb") == self._dataset)
-        # join and aggregate
-        return (
-            births_df.join(catchments_df, "area_code")
-            .withColumn("sex", F.lit(2))
-            .groupBy("age", "sex", F.col("projection").alias("variant"))
-            .pivot("year")
-            .agg(F.sum(F.col("value") * F.col("pcnt")).alias("value"))
-            .toPandas()
-        )
-
-    @log_execution
-    def get_demographic_factors(self) -> pd.DataFrame:
-        """Get the demographic factors dataframe.
-
-        :return: the demographic factors dataframe
-        :rtype: pd.DataFrame
-        """
-        # which year of the ONS population projections to use
-        projection_year = 2022
-        # load the tables
-        demographics_df = self.spark.read.table(
-            "udal_lake_mart.newhospitalprogramme.population_projections_demographics"
-        ).filter(F.col("projection_year") == projection_year)
-        catchments_df = self.spark.read.table(
-            "udal_lake_mart.newhospitalprogramme.reference_icb_catchments"
-        ).filter(F.col("icb") == self._dataset)
-        # join and aggregate
-        return (
-            demographics_df.join(catchments_df, "area_code")
-            .groupBy("age", "sex", F.col("projection").alias("variant"))
-            .pivot("year")
-            .agg(F.sum(F.col("value") * F.col("pcnt")).alias("value"))
-            .toPandas()
-        )
-
-    @log_execution
     def get_hsa_activity_table(self) -> pd.DataFrame:
         """Get the demographic factors dataframe.
 

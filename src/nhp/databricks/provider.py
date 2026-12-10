@@ -128,36 +128,6 @@ class DatabricksProvider(DatabricksData):
         )
 
     @log_execution
-    def get_birth_factors(self) -> pd.DataFrame:
-        """Get the birth factors dataframe.
-
-        :return: the birth factors dataframe
-        :rtype: pd.DataFrame
-        """
-        return (
-            self.spark.read.parquet(f"{self._data_path}/birth_factors")
-            .filter(F.col("dataset") == self._dataset)
-            .filter(F.col("fyear") == self._year)
-            .drop("dataset")
-            .toPandas()
-        )
-
-    @log_execution
-    def get_demographic_factors(self) -> pd.DataFrame:
-        """Get the demographic factors dataframe.
-
-        :return: the demographic factors dataframe
-        :rtype: pd.DataFrame
-        """
-        return (
-            self.spark.read.parquet(f"{self._data_path}/demographic_factors")
-            .filter(F.col("dataset") == self._dataset)
-            .filter(F.col("fyear") == self._year)
-            .drop("dataset")
-            .toPandas()
-        )
-
-    @log_execution
     def get_hsa_activity_table(self) -> pd.DataFrame:
         """Get the demographic factors dataframe.
 

@@ -157,64 +157,6 @@ class DatabricksNational(DatabricksData):
         )
 
     @log_execution
-    def get_birth_factors(self) -> pd.DataFrame:
-        """Get the birth factors dataframe.
-
-        :param projection_year: Which projection year to use?
-        :type projection_year: int, defaults to 2022
-        :return: the birth factors dataframe
-        :rtype: pd.DataFrame
-        """
-        births_df = (
-            self.spark.read.parquet(f"{self._data_path}/birth_factors/")
-            .filter(F.col("fyear") == self._year)
-            .filter(~F.col("variant").startswith("custom"))
-        )
-
-        years = [i for i in births_df.columns if i.startswith("20")]
-        years_str = ", ".join([f"'{i}', `{i}`" for i in years])
-        expr = f"stack({len(years)}, {years_str}) as (year, value)"
-
-        return (
-            births_df.selectExpr("variant", "age", "sex", expr)
-            .groupBy("variant", "age", "sex")
-            .pivot("year")
-            .agg(F.sum("value"))
-            .orderBy("variant", "age", "sex")
-            .withColumnRenamed("projection", "variant")
-            .toPandas()
-        )
-
-    @log_execution
-    def get_demographic_factors(self) -> pd.DataFrame:
-        """Get the demographic factors dataframe.
-
-        :param projection_year: Which projection year to use?
-        :type projection_year: int, defaults to 2022
-        :return: the demographic factors dataframe
-        :rtype: pd.DataFrame
-        """
-        demog_df = (
-            self.spark.read.parquet(f"{self._data_path}/demographic_factors/")
-            .filter(F.col("fyear") == self._year)
-            .filter(~F.col("variant").startswith("custom"))
-        )
-
-        years = [i for i in demog_df.columns if i.startswith("20")]
-        years_str = ", ".join([f"'{i}', `{i}`" for i in years])
-        expr = f"stack({len(years)}, {years_str}) as (year, value)"
-
-        return (
-            demog_df.selectExpr("variant", "age", "sex", expr)
-            .groupBy("variant", "age", "sex")
-            .pivot("year")
-            .agg(F.sum("value"))
-            .orderBy("variant", "age", "sex")
-            .withColumnRenamed("projection", "variant")
-            .toPandas()
-        )
-
-    @log_execution
     def get_hsa_activity_table(self) -> pd.DataFrame:
         """Get the demographic factors dataframe.
 
